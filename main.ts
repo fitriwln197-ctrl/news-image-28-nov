@@ -17,6 +17,10 @@ const isJpeg = input[0] === 0xff && input[1] === 0xd8 && input[2] === 0xff;
 if (!isPng && !isJpeg) {
   throw new Error("entry.png is neither a PNG nor a JPEG (bad magic bytes)");
 }
+// A whole image runs through to its end marker: FF D9 for a JPEG.
+if (isJpeg && !(input[input.length - 2] === 0xff && input[input.length - 1] === 0xd9)) {
+  throw new Error("entry.png is a truncated JPEG (no FF D9 end marker)");
+}
 if (input.length > MAX_BYTES) {
   throw new Error(`entry.png is ${input.length} bytes, over the 1 MiB limit`);
 }
